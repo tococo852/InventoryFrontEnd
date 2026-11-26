@@ -25,12 +25,15 @@ const CatalogProvider=({children})=>{
         setItems(data)
     }
 
+    const updateItemFamily= async (id,item)=>{
+        const response= await itemsFamilyApi.update(id,item)
+        getItems()
 
+    }
 
     const addItem =async (item)=>{
         const response= await itemsApi.add(item)
         getItems()
-        console.log(response)
 
     }
 
@@ -38,7 +41,6 @@ const CatalogProvider=({children})=>{
     const updateItem= async (id,item)=>{
         const response= await itemsApi.update(id,item)
         getItems()
-        console.log(response)
 
     }
 
@@ -74,7 +76,7 @@ const CatalogProvider=({children})=>{
 
 
     return (
-    <CatalogContext.Provider value={{measures,items,categories,variants,triggerUpdate,fetchAll,addItem, updateItem}}>
+    <CatalogContext.Provider value={{measures,items,categories,variants,triggerUpdate,fetchAll,addItem, updateItem,updateItemFamily}}>
         {children}
     </CatalogContext.Provider>
     )

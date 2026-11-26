@@ -33,6 +33,7 @@ const FamilyEdit = () => {
     items,
     categories,
     updateItem,
+    updateItemFamily,
     variants,
     triggerUpdate,
     measures
@@ -76,7 +77,9 @@ const FamilyEdit = () => {
               variant_list:selectedGroups
             };
             if (isEditing) {
-              await updateItem(Number(itemId), cleanedData);
+              //in family edit, itemId is the family id, needs to update the family itself
+              //
+              await updateItemFamily(Number(itemId), cleanedData);
             } else {
                 await addItem(cleanedData);
             }
