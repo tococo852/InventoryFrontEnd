@@ -17,7 +17,7 @@ import {
 
 import { InfoCircledIcon } from '@radix-ui/react-icons';
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { itemsApi } from "../../api/itemsApi";
 import {variantGroupApi} from "../../api/variantApi"
@@ -38,7 +38,7 @@ const FamilyEdit = () => {
     triggerUpdate,
     measures
   } = useCatalog();
-
+  const originalGroups = useRef([]);
   const [manualBarcode, setManualBarcode] = useState(false);
   const { itemId } = useParams();
   const [selectedGroups, setSelectedGroups] = useState([]);
@@ -72,9 +72,11 @@ const FamilyEdit = () => {
     e.preventDefault();
     
     if(validSelection()){
+      const variantsChanged = isEditing ? isVariantListModified() : selectedGroups.length > 0;
         const cleanedData = {
               ...formData,
-              variant_list:selectedGroups
+              variant_list:selectedGroups,
+              variantsChanged
             };
             if (isEditing) {
               //in family edit, itemId is the family id, needs to update the family itself
@@ -122,7 +124,7 @@ const FamilyEdit = () => {
       });
 
       setSelectedGroups([...response])
-
+      originalGroups.current = structuredClone(response); // snapshot
 
     } catch (error) {
       console.error("Failed to initialize form:", error);
@@ -130,6 +132,18 @@ const FamilyEdit = () => {
   };
   initializeForm();
 }, [items, itemId]);
+
+const normalizeGroups = (groups) =>
+  [...groups]
+    .map((g) => ({
+      id: Number(g.id),
+      variants: (g.Variant ?? []).map((v) => Number(v.id)).sort((a, b) => a - b),
+    }))
+    .sort((a, b) => a.id - b.id);
+
+const isVariantListModified = () =>
+  JSON.stringify(normalizeGroups(originalGroups.current)) !==
+  JSON.stringify(normalizeGroups(selectedGroups));
 
   return (
     <Box p="6" style={{ maxWidth: 600, margin: "0 auto" }}>
